@@ -1,0 +1,8 @@
+# Publish only the files listed here.
+*
+!index.html
+!sw.js
+!manifest.webmanifest
+!icon.svg
+!icon-192.png
+!icon-512.png

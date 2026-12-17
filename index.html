@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ERP Pricing">
+<link rel="manifest" crossorigin="use-credentials" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ERP Pricing Calculator</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--ok:#15803d;--warn:#b45309;--danger:#dc2626}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--text:#e5e7eb;--muted:#94a3b8;--line:#24324d;--accent:#60a5fa;--ok:#4ade80;--warn:#fbbf24;--danger:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:17px;margin:0}
+header small{color:var(--muted)}
+main{max-width:680px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 10px}
+.sec{font-size:13px;font-weight:700;color:var(--muted);margin:18px 4px 8px;text-transform:uppercase;letter-spacing:.05em}
+label.f{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+textarea{min-height:90px;resize:vertical}
+input:disabled{opacity:.7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.full{grid-column:1/-1}
+.mt{margin-top:10px}
+.line{padding:12px 0;border-top:1px solid var(--line)}
+.line:first-child{border-top:0;padding-top:0}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-weight:600}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.hint a{color:var(--accent)}
+.warn{color:var(--warn)}
+.off{color:var(--ok);font-weight:600}
+.off:empty{display:none}
+#split-lic table{font-size:13px}
+.svc{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.svc>input{width:20px;height:20px;margin:0}
+.svc .sn{min-width:0;font-size:15px}
+.svc .sn small,.svc .sp small{display:block;font-size:12px;color:var(--muted)}
+.svc .sn small.warn{color:var(--warn)}
+.svc .sp{text-align:right}
+.svc.no .sn,.svc.no .sp{opacity:.55}
+.svc select{width:calc(100% + 4px);margin-left:-4px;border:0;background:none;padding:1px 0;font-size:13px;color:var(--muted);text-overflow:ellipsis}
+.svc .ed{grid-column:2/-1}
+#third-total td+td,#split td+td,#split-lic td+td,#summary td+td{white-space:nowrap}
+.chk{display:flex;align-items:flex-start;gap:10px;font-size:15px;padding:6px 0}
+.chk input{width:20px;height:20px;flex:0 0 auto;margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:6px 10px;font-size:13px}
+.chip input{width:16px;height:16px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tr.tot td{font-weight:700}
+tr.rev td{color:var(--ok);font-weight:600}
+tr.best td.b{color:var(--ok)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{flex:1;min-width:90px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.sm{flex:0 0 auto;min-width:0;padding:7px 10px;font-size:13px}
+.btn.del{color:var(--danger)}
+.link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer}
+.bar{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px;text-align:center}
+.bar span{font-size:11px;color:var(--muted)}
+.bar b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;padding:15px 0;border:0;background:none;color:var(--muted);font:inherit;font-size:14px;font-weight:600}
+nav.tabs button.on{color:var(--accent)}
+.hidden{display:none!important}
+.q{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.q h3{margin:0 0 2px;font-size:15px}
+.opt{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.step{display:grid;grid-template-columns:52px 1fr 52px;gap:8px}
+.step button{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:24px;line-height:1;cursor:pointer}
+.step input{font-size:24px;font-weight:700;text-align:center;-moz-appearance:textfield;appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+#cart{display:grid;gap:12px;margin-bottom:12px}
+@media (min-width:640px){#cart{grid-template-columns:1fr 1fr}}
+#cart .card{margin:0;display:flex;flex-direction:column}
+#cart .ch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#cart .ch h2{font-size:16px;text-transform:none;letter-spacing:0;color:var(--text);margin:0}
+#cart .ch label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+#cart .ch input{width:18px;height:18px;margin:0}
+#cart .ch{margin-bottom:10px}
+label.f.mt{margin-top:12px}
+#both{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#both div{background:var(--bg);border-radius:10px;padding:10px}
+#both b{display:block;font-size:22px}
+#both span,#both small{display:block;font-size:12px;color:var(--muted)}
+#both span{font-size:13px;font-weight:600;color:var(--text)}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.seg button{padding:10px 2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.ci{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.ci small{display:block;font-size:12px;color:var(--muted)}
+.ci .num{text-align:right}
+.ci.t{font-weight:700}
+#cart .ci.y1{margin-top:auto}
+.ci.t small{font-weight:400}
+#cart .out .ci{opacity:.5}
+details summary{cursor:pointer;color:var(--accent);font-size:14px;padding:4px 0}
+.empty{color:var(--muted);text-align:center;padding:20px}
+
+/* ---------- PDF quotation (print) ---------- */
+#print{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff!important;color:#000!important;padding:0!important}
+  header,main,.bar,nav.tabs,.toast{display:none!important}
+  #print{display:block}
+}
+#print{--a:#1e3a8a;--a2:#eef2ff;--mu:#6b7280;--ln:#e5e7eb;font:11px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#1f2937;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print *{box-sizing:border-box}
+#print .bandtop{height:6px;background:var(--a);margin-bottom:18px}
+#print .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+#print .biz h1{font-size:20px;line-height:1.2;margin:0 0 4px;color:#111}
+#print .biz div{color:var(--mu)}
+#print .meta{text-align:right}
+#print .meta .t{font-size:22px;font-weight:800;letter-spacing:.14em;color:var(--a)}
+#print .meta table{margin:6px 0 0 auto;border-collapse:collapse}
+#print .meta td{padding:1px 0 1px 14px;border:0;text-align:right}
+#print .meta td:first-child{color:var(--mu)}
+#print .parties{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;margin:20px 0 0;padding:12px 14px;background:#f5f6f8;border-radius:6px}
+#print .lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--mu);margin-bottom:3px}
+#print .client{font-size:14px;font-weight:700;color:#111}
+#print .feat{columns:2;column-gap:20px;margin:3px 0 0;padding:0;list-style:none}
+#print .feat li{padding:1px 0 1px 15px;position:relative;break-inside:avoid}
+#print .feat li::before{content:"\2713";position:absolute;left:0;color:var(--a);font-weight:700}
+#print h3{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--mu);margin:22px 0 8px}
+#print .opt{break-inside:avoid;margin-top:16px;padding:0;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
+#print .opt-h{background:var(--a);color:#fff;padding:9px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#print .opt-h b{font-size:13px}
+#print .opt-h span{font-size:10px;opacity:.85}
+#print table.items{width:100%;border-collapse:collapse}
+#print .items th{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);text-align:right;padding:7px 12px;border-bottom:1px solid var(--ln);width:17%}
+#print .items th:first-child,#print .items td:first-child{text-align:left;width:auto}
+#print .items td{padding:7px 12px;border-bottom:1px solid #f1f2f4;text-align:right;vertical-align:top;font-variant-numeric:tabular-nums;white-space:nowrap}
+#print .items td:first-child{white-space:normal;color:#111}
+#print .items td small{display:block;color:var(--mu);font-size:9.5px;line-height:1.4;margin-top:1px}
+#print .items tr.disc td{color:#15803d}
+#print .yearly th:nth-child(3),#print .yearly td:nth-child(3){display:none}
+#print .pay{display:flex;justify-content:space-between;padding:8px 12px;background:var(--a2);font-weight:700;color:var(--a)}
+#print .totals{display:grid;grid-template-columns:repeat(3,1fr);background:#f9fafb;border-top:1px solid var(--ln)}
+#print .totals div{padding:8px 12px;border-left:1px solid var(--ln)}
+#print .totals div:first-child{border-left:0}
+#print .totals .v{display:block;font-size:13px;font-weight:700;color:#111;font-variant-numeric:tabular-nums}
+#print table.cmp{width:100%;border-collapse:collapse;break-inside:avoid}
+#print .cmp th,#print .cmp td{padding:7px 12px;border-bottom:1px solid var(--ln);text-align:right;font-variant-numeric:tabular-nums}
+#print .cmp th{font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
+#print .cmp th:first-child,#print .cmp td:first-child{text-align:left}
+#print .cmp tr.g td{font-weight:700;color:#111;border-bottom:0}
+#print .cmp td.low{background:var(--a2);color:var(--a);font-weight:700}
+#print .cmp td small{display:block;color:var(--mu);font-size:9.5px}
+#print .cmp td.save{color:#15803d}
+#print .keep{break-inside:avoid}
+#print .note{color:var(--mu);font-size:9.5px;margin-top:5px}
+#print .terms{break-inside:avoid}
+#print .terms ol{margin:0;padding-left:16px;color:#4b5563}
+#print .terms li{margin:1px 0}
+#print .sign{display:flex;justify-content:space-between;margin-top:44px;break-inside:avoid}
+#print .sign div{width:42%;border-top:1px solid #9ca3af;padding-top:5px;text-align:center;color:var(--mu)}
+#print .foot{margin-top:22px;padding-top:8px;border-top:1px solid var(--ln);text-align:center;color:#9ca3af;font-size:9px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ERP Pricing Calculator</h1>
+  <small id="hdr-sub">New quote</small>
+</header>
+
+<main>
+  <!-- ================= QUOTE ================= -->
+  <section id="tab-quote">
+    <div id="v-cart">
+      <div class="card">
+        <label class="f">Client name</label><input data-bind="name" placeholder="e.g. Advocate XYZ, Rajkot">
+        <label class="f mt">Users</label>
+        <div class="step"><button data-step="-1" aria-label="One user less">−</button><input data-bind="users" type="number" inputmode="numeric" min="0" aria-label="Users"><button data-step="1" aria-label="One user more">+</button></div>
+        <label class="f mt">SaaS: client pays for</label>
+        <div class="seg" id="seg"><button data-period="1">1 month</button><button data-period="3">3 months</button><button data-period="6">6 months</button><button data-period="12">1 year</button></div>
+        <div class="hint warn" id="cart-warn"></div>
+        <div id="both"></div>
+        <div class="hint" id="quote-no"></div>
+      </div>
+      <div id="cart"></div>
+      <div class="card hidden" id="apps-note"></div>
+      <button class="btn" id="btn-custom" style="width:100%;margin-bottom:12px">Change prices and items</button>
+      <div class="row">
+        <button class="btn pri" id="btn-save">Save</button>
+        <button class="btn" id="btn-pdf">PDF quotation</button>
+        <button class="btn" id="btn-new">New</button>
+      </div>
+    </div>
+
+    <div id="v-custom" class="hidden">
+    <button class="btn" data-back style="width:100%;margin-bottom:12px">‹ Back to quote</button>
+
+    <div class="card">
+      <h2>Discount for this client</h2>
+      <div class="grid2">
+        <div><label class="f">SaaS discount %</label><input data-bind="saas.yearDisc" type="number" inputmode="decimal"></div>
+        <div><label class="f">Setup discount %</label><input data-bind="setup.disc" type="number" inputmode="decimal"></div>
+        <div><label class="f">License discount %</label><input data-bind="lic.disc" type="number" inputmode="decimal"></div>
+      </div>
+      <details class="mt"><summary>Special price for this client only</summary>
+      <div class="grid2 mt">
+        <div><label class="f">SaaS ₹ per user, 1 month</label><input data-bind="saas.perUser" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS ₹ per user, 3 months</label><input data-bind="saas.perUser3" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS ₹ per user, 6 months</label><input data-bind="saas.perUser6" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS ₹ per user, 1 year</label><input data-bind="saas.perUser12" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">Setup ₹ (one-time)</label><input data-bind="setup.fee" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">License ₹ (one-time)</label><input data-bind="lic.fee" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">AMC % of license / year</label><input data-bind="lic.amcPct" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS base ₹ / month</label><input data-bind="saas.base" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">AMC starts in year</label><input data-bind="lic.amcFrom" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS markup %</label><input data-bind="saas.markup" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">License markup %</label><input data-bind="lic.markup" type="number" inputmode="decimal" min="0"></div>
+      </div></details>
+      <div class="hint">Your normal prices are in Catalog.</div>
+    </div>
+
+    <div class="card">
+      <h2>Features</h2>
+      <div id="feats"></div>
+      <div class="hint">WhatsApp, SMS and similar features add their service below.</div>
+    </div>
+
+    <div class="card">
+      <h2>Third-party services</h2>
+      <div id="lines"></div>
+      <table id="third-total" class="mt"></table>
+      <div class="hint">Prices include 18% GST, subject to change by the vendor.</div>
+      <div class="row mt"><button class="btn sm" id="btn-edit">Edit prices</button><button class="btn sm" id="btn-refresh">Reload prices from Catalog</button></div>
+      <label class="f mt">Billing</label>
+      <select data-bind="third.mode">
+        <option value="host">Hosting in my bill, client pays for apps</option>
+        <option value="bundle">Hosting and apps in my bill</option>
+        <option value="pass">Client pays for hosting and apps</option>
+      </select>
+    </div>
+
+    <div class="card">
+      <h2>Server capacity</h2>
+      <table id="cap"></table>
+      <div class="hint" id="cap-note"></div>
+    </div>
+
+    <div class="card">
+      <h2>Summary</h2>
+      <div class="hint" id="sum-info" style="margin:0 0 8px"></div>
+      <table id="summary"></table>
+      <div id="split"></div>
+      <div id="split-lic"></div>
+    </div>
+
+    <button class="btn" data-back style="width:100%">‹ Back to quote</button>
+    </div>
+  </section>
+
+  <!-- ================= SAVED ================= -->
+  <section id="tab-saved" class="hidden">
+    <div id="saved-list"></div>
+  </section>
+
+  <!-- ================= CATALOG ================= -->
+  <section id="tab-catalog" class="hidden">
+    <div class="sec">Core ERP: my prices</div>
+    <div class="card" id="erp-card">
+      <div class="grid2">
+        <div><label class="f">SaaS ₹ per user, 1 month</label><input data-erp="saas.perUser" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS ₹ per user, 3 months</label><input data-erp="saas.perUser3" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS ₹ per user, 6 months</label><input data-erp="saas.perUser6" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS ₹ per user, 1 year</label><input data-erp="saas.perUser12" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">Setup ₹ (one-time)</label><input data-erp="setup.fee" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">License ₹ (one-time)</label><input data-erp="lic.fee" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">AMC % of license / year</label><input data-erp="lic.amcPct" type="number" inputmode="decimal" min="0"></div>
+      </div>
+      <div class="hint">Leave 3 months, 6 months or 1 year empty to use the monthly price.</div>
+      <div class="hint off" id="erp-amc"></div>
+      <details class="mt"><summary>Base charge, AMC start, markup</summary>
+      <div class="grid2 mt">
+        <div><label class="f">SaaS base ₹ / month</label><input data-erp="saas.base" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">AMC starts in year</label><input data-erp="lic.amcFrom" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">SaaS markup %</label><input data-erp="saas.markup" type="number" inputmode="decimal" min="0"></div>
+        <div><label class="f">License markup %</label><input data-erp="lic.markup" type="number" inputmode="decimal" min="0"></div>
+      </div></details>
+      <div class="hint" id="erp-note"></div>
+    </div>
+    <div class="sec">Third-party prices</div>
+    <div id="svc-list"></div>
+    <div class="row"><button class="btn" id="btn-addsvc">+ Service</button></div>
+    <div class="sec">Features and my extra charges</div>
+    <div id="feat-list"></div>
+    <div class="row"><button class="btn" id="btn-addfeat">+ Feature</button></div>
+    <div class="row mt"><button class="btn del" id="btn-reset">Reset catalog to defaults</button></div>
+  </section>
+
+  <!-- ================= PROFILE ================= -->
+  <section id="tab-profile" class="hidden">
+    <div class="card">
+      <h2>Your business (shown on PDF)</h2>
+      <div class="grid2">
+        <div class="full"><label class="f">Business name</label><input data-set="biz"></div>
+        <div class="full"><label class="f">Address</label><textarea data-set="address"></textarea></div>
+        <div><label class="f">Phone</label><input data-set="phone" inputmode="tel"></div>
+        <div><label class="f">Email</label><input data-set="email" inputmode="email"></div>
+        <div class="full"><label class="f">GSTIN (optional)</label><input data-set="gstin"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Quote defaults</h2>
+      <div class="grid2">
+        <div><label class="f">Quote valid (days)</label><input data-set="validity" type="number" inputmode="numeric"></div>
+        <div><label class="f">Price stale after (days)</label><input data-set="staleDays" type="number" inputmode="numeric"></div>
+        <div class="full"><label class="f">Terms (one per line)</label><textarea data-set="terms"></textarea></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Data backup</h2>
+      <p class="hint" style="margin-top:0" id="storage-status"></p>
+      <div class="row mt">
+        <button class="btn" id="btn-export">Export JSON</button>
+        <button class="btn" id="btn-import">Import JSON</button>
+        <input type="file" id="file-import" accept="application/json,.json" class="hidden">
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="bar" id="bar">
+  <div><span id="bl1"></span><b id="bv1"></b></div>
+  <div><span id="bl2"></span><b id="bv2"></b></div>
+  <div><span id="bl3"></span><b id="bv3"></b></div>
+</div>
+
+<nav class="tabs">
+  <button data-tab="quote" class="on">Quote</button>
+  <button data-tab="saved">Saved</button>
+  <button data-tab="catalog">Catalog</button>
+  <button data-tab="profile">Profile</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div id="print"></div>
+
+<script>
+'use strict';
+const KEY = 'erpcalc:v2';
+const TODAY = new Date().toISOString().slice(0, 10);
+const uid = () => Math.random().toString(36).slice(2, 10);
+const n = v => { const x = parseFloat(v); return Number.isFinite(x) ? x : 0; };
+const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+const inr3 = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 3 });
+const rs = x => { const r = Math.round(x); return (r < 0 ? '−' : '') + '₹' + inr.format(Math.abs(r)); };
+const rp = x => '₹' + inr3.format(x);
+const nf = x => inr.format(Math.round(x));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const fdate = d => new Date(d).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+// Unit = how a provider charges. Only "user" takes its quantity from the client profile.
+const UNITS = { month: '/ month', year: '/ year', user: '/ user / month' };
+const MODEL_NAME = { saas: 'SaaS', lic: 'License + AMC' };
+
+/* ---------------- Defaults ---------------- */
+// introPrice/introMonths: only quotes saved before vendor offers were removed still use them.
+const P = (name, price, unit, extra = {}) => ({ id: uid(), name, price, unit, introPrice: 0, introMonths: 0, setup: 0, included: 0, maxUsers: 0, maxReq: 0, url: '', verified: '', note: '', ...extra });
+const CATALOG_VER = 3;
+// Safe concurrent requests per server: 4 PHP workers per vCPU. Also fits in RAM if every
+// worker reaches the 512 MB PHP memory_limit. Estimate, not load tested.
+const KVM_REQ = { 'KVM 2': 8, 'KVM 4': 16, 'KVM 8': 32 };
+const reqFor = name => KVM_REQ[(String(name).match(/KVM [248]\b/) || [])[0]] || 0;
+const PRICED_ON = '2026-12-15'; // day the default prices below were read from the vendor pages
+const gst = x => Math.round(x * 1.18); // vendors list prices without GST
+// Hostinger backup and security, read from the VPS page and cart. Daily backup price depends on the server plan.
+const KVM = name => (String(name).match(/KVM [248]\b/) || [])[0] || '';
+const monarx = () => P('Monarx auto malware removal', gst(645.9), 'month', { url: 'https://www.hostinger.com/support/8450363-hostinger-vps-malware-scanner/', note: 'About $7 per server at ₹92.27, GST assumed. Not confirmed, check the price in hPanel. Firewall, DDoS protection and malware scan are free with the VPS' });
+function hostExtras() {
+  const url = 'https://www.hostinger.com/in/vps-hosting', v = { url, verified: PRICED_ON };
+  const daily = () => [
+    ...[['KVM 2', 589], ['KVM 4', 1169], ['KVM 8', 2329]].map(([k, list]) =>
+      P(`Hostinger daily backup (${k})`, gst(list), 'month', { ...v, note: `List ₹${list}/month + GST. Keeps 2 daily and 2 weekly backups. Billed for the full VPS term upfront` })),
+    P('No daily backup', 0, 'month', { verified: PRICED_ON })];
+  return {
+    services: [
+      { id: 'dayapp', name: 'Daily backup: app server', providers: daily() },
+      { id: 'daydb', name: 'Daily backup: database server', providers: daily() },
+      { id: 'sec', name: 'Hostinger security', providers: [monarx()] },
+    ],
+  };
+}
+function addHostExtras(cat) {
+  const x = hostExtras(), has = (a, id) => a.some(y => y.id === id);
+  const at = cat.services.findIndex(s => s.id === 'db') + 1 || cat.services.length;
+  cat.services.splice(at, 0, ...x.services.filter(s => !has(cat.services, s.id)));
+  return cat;
+}
+// Core always needs the two servers and OneDrive. Backup, security, domain and email are ticked per quote.
+function pickCatalog(cat) {
+  cat.features = cat.features.filter(f => !['daily', 'sec'].includes(f.id) || n(f.addonM) || n(f.addonL));
+  const core = cat.features.find(f => f.id === 'core');
+  if (core) {
+    core.services = core.services.filter(id => !['backup', 'domain', 'email'].includes(id));
+    ['app', 'db', 'files'].forEach(id => { if (!core.services.includes(id) && cat.services.some(s => s.id === id)) core.services.push(id); });
+  }
+  const sec = cat.services.find(s => s.id === 'sec');
+  if (sec) {
+    sec.name = 'Hostinger security';
+    const paid = sec.providers.filter(p => !/\(included\)$/.test(p.name));
+    paid.forEach(p => { p.name = p.name.replace(/^Above \+ (Monarx.*) \(per server\)$/, '$1'); });
+    sec.providers = paid.length ? paid : [monarx()];
+  }
+  return cat;
+}
+function defaultCatalog() {
+  const vps = (name, list, maxUsers) => P(name, gst(list), 'month', {
+    maxUsers, maxReq: reqFor(name), url: 'https://www.hostinger.com/in/vps-hosting', verified: PRICED_ON,
+    note: `List ₹${list}/month + GST` });
+  const kvm = () => [
+    vps('Hostinger KVM 2 (2 vCPU / 8GB)', 1199, 100),
+    vps('Hostinger KVM 4 (4 vCPU / 16GB)', 2399, 250),
+    vps('Hostinger KVM 8 (8 vCPU / 32GB)', 4399, 500)];
+  const zoho = { url: 'https://www.zoho.com/cpaas/pricing.html', verified: PRICED_ON };
+  const domain = (ext, list) => P(`Hostinger ${ext} domain`, gst(list), 'year', {
+    url: `https://www.hostinger.com/in/tld/${ext.slice(1)}-domain`, verified: PRICED_ON,
+    note: `List ₹${list}/year + GST` });
+  return pickCatalog(addHostExtras({
+    services: [
+      { id: 'app', name: 'App server', providers: [...kvm(), P('Client own server', 0, 'month', { verified: PRICED_ON })] },
+      { id: 'db', name: 'Database server', providers: [...kvm(), P('Same as app server', 0, 'month', { verified: PRICED_ON })] },
+      { id: 'domain', name: 'Domain', providers: [domain('.in', 899), domain('.com', 1499), P('Client own domain', 0, 'year', { verified: PRICED_ON })] },
+      { id: 'email', name: 'Email', providers: [
+        P('Zoho CPaaS (10,000 emails)', gst(150), 'month', { ...zoho, note: 'List ₹150 per credit + GST. Credit valid 6 months, first credit free' }),
+        P('Hostinger mailbox (1 mailbox, 5 GB)', gst(69), 'month', { url: 'https://www.hostinger.com/in/business-email', verified: PRICED_ON, note: 'List ₹69/month + GST' })] },
+      { id: 'wa', name: 'WhatsApp', providers: [
+        P('Zoho CPaaS (₹180 message credit)', gst(180), 'month', { ...zoho, note: 'About 1,400 utility messages at Meta rate + 10% fee. Credit valid 6 months' })] },
+      { id: 'sms', name: 'SMS', providers: [
+        P('Zoho CPaaS (1,000 SMS)', gst(180), 'month', { ...zoho, note: 'List ₹180 per credit + GST. Credit valid 6 months' }),
+        P('Fast2SMS (1,000 SMS)', gst(250), 'month', { url: 'https://www.fast2sms.com/pricing', verified: PRICED_ON, note: 'List ₹0.25 per SMS + GST, cheaper on bigger recharge' })] },
+      { id: 'dlt', name: 'SMS DLT registration', providers: [
+        P('Telecom operator DLT', 5900, 'year', { url: 'https://www.fast2sms.com/pricing', verified: PRICED_ON, note: '₹5,900 per year incl. GST, required to send SMS in India' }),
+        P('Client already registered', 0, 'year', { verified: PRICED_ON })] },
+      { id: 'files', name: 'Document storage', providers: [
+        P('OneDrive 1 TB (Microsoft 365 Basic)', gst(170), 'month', { url: 'https://www.microsoft.com/en-in/microsoft-365/business/microsoft-365-business-basic', verified: PRICED_ON, note: 'List ₹170 per license + GST, paid yearly' }),
+      ] },
+    ],
+    features: [
+      { id: 'core', name: 'Core ERP (cases, hearings, clients, billing)', required: true, services: ['app', 'db', 'files'], addonM: 0, addonL: 0 },
+      { id: 'wa', name: 'WhatsApp hearing reminders', required: false, services: ['wa'], addonM: 0, addonL: 0 },
+      { id: 'sms', name: 'SMS reminders', required: false, services: ['sms', 'dlt'], addonM: 0, addonL: 0 },
+      { id: 'docs', name: 'Cloud document storage', required: false, services: ['files'], addonM: 0, addonL: 0 },
+    ],
+  }));
+}
+const OLD_TERM = 'Third-party prices are estimates and may change as per vendor.';
+const defaultSettings = () => ({
+  biz: '', address: '', phone: '', email: '', gstin: '', validity: 30, staleDays: 90, nextNo: 1,
+  terms: 'Source code is not included.\nSubscription is billed monthly in advance; minimum 12 months.\nCustomisation beyond scope is charged separately.',
+});
+
+// Moves older data to the current catalog. Saved quotes keep their own prices;
+// services and features the user added are carried over.
+function migrate(old) {
+  const s = migrateCatalog(old);
+  // Vendor first-time offers are gone: full price everywhere except in quotes already saved.
+  const full = o => { o.introPrice = 0; o.introMonths = 0; o.note = String(o.note || '').replace(/^List ₹(\d+)(\/month)?, (offer|first year) .*$/, 'List ₹$1$2 + GST'); };
+  s.catalog.services.forEach(x => x.providers.forEach(full));
+  if (s.cur && !s.cur.id) Object.values(s.cur.lines).forEach(full);
+  // The client portal is no longer sold.
+  s.catalog.features = s.catalog.features.filter(f => f.id !== 'portal');
+  if (s.cur && !s.cur.id) { delete s.cur.features.portal; s.cur.feats = s.cur.feats.filter(f => f.id !== 'portal'); }
+  if (s.picks) return s;
+  s.picks = true;
+  pickCatalog(s.catalog);
+  // The old DB backup service stays only while a saved quote still uses it.
+  if (!(s.quotes || []).some(q => q.active?.includes('backup'))) s.catalog.services = s.catalog.services.filter(x => x.id !== 'backup');
+  const q = s.cur;
+  if (q && !q.id) {
+    q.pick = {}; delete q.features.daily; delete q.features.sec;
+    ['backup', 'dayapp', 'daydb', 'sec'].forEach(id => delete q.lines[id]);
+    if (!/OneDrive/i.test(q.lines.files?.name || '')) delete q.lines.files;
+    syncDerived(q, s.catalog);
+  }
+  return s;
+}
+function migrateCatalog(s) {
+  s.settings = { ...defaultSettings(), ...s.settings };
+  s.settings.terms = String(s.settings.terms || '').split('\n').filter(x => x.trim() !== OLD_TERM).join('\n');
+  // Capacity was added later: fill it in without touching prices.
+  const addReq = o => {
+    if (!o) return;
+    if (o.maxReq === undefined) o.maxReq = reqFor(o.name);
+    o.note = String(o.note || '').replace(/^List ₹(\d+), offer ₹(\d+) \+ GST\. Offer needs 24 months/, 'List ₹$1/month, offer ₹$2/month + GST. Offer needs 24 months');
+  };
+  s.catalog.services.forEach(x => x.providers.forEach(addReq));
+  [s.cur, ...(s.quotes || [])].forEach(q => Object.values(q?.lines || {}).forEach(addReq));
+  if (s.catalogVer === CATALOG_VER) {
+    if (!s.hostExtras) {
+      addHostExtras(s.catalog); s.hostExtras = true;
+    }
+    return s;
+  }
+  s.hostExtras = true;
+  const old = s.catalog, cat = defaultCatalog();
+  const usage = s.cur?.usage, msgs = usage ? n(usage.hearings) * n(usage.reminders) * n(usage.recipients) : 0;
+  const perMonth = { msg: msgs, sms: msgs, gb: n(usage?.gb) };
+  const known = new Set([...cat.services.map(x => x.id), 'wamsg']);
+  for (const x of old.services) {
+    if (known.has(x.id)) continue;
+    x.providers.forEach(p => { if (p.unit in perMonth) { p.price = n(p.price) * perMonth[p.unit]; p.unit = 'month'; } });
+    cat.services.push(x);
+  }
+  for (const f of old.features) {
+    const d = cat.features.find(x => x.id === f.id);
+    if (d) { d.addonM = n(f.addonM); d.addonL = n(f.addonL); }
+    else { f.services = f.services.filter(id => id !== 'wamsg'); cat.features.push(f); }
+  }
+  s.catalog = cat; s.catalogVer = CATALOG_VER;
+  if (s.cur && !s.cur.id) { s.cur.lines = {}; delete s.cur.usage; syncDerived(s.cur, cat); }
+  return s;
+}
+
+// My own ERP prices. Kept in the catalog; every new quote copies them.
+const defaultErp = () => ({ saas: { base: 0, perUser: 800, perUser3: 0, perUser6: 0, perUser12: 0, markup: 0 }, lic: { fee: 500000, amcPct: 20, amcFrom: 2, markup: 0 }, setup: { fee: 5000 } });
+function applyErp(q, erp) {
+  for (const k of ['saas', 'lic', 'setup']) q[k] = { ...q[k], ...erp[k] };
+  return q;
+}
+// First run after the move: start from the prices of the unsaved quote.
+function erpFrom(q) {
+  const d = defaultErp();
+  if (q && !q.id) for (const g in d) for (const k in d[g]) if (q[g]?.[k] !== undefined) d[g][k] = q[g][k];
+  return d;
+}
+function newQuote(erp, prev) {
+  return applyErp({
+    id: null, no: '', name: '', users: 20, model: 'both',
+    features: { wa: true, docs: true }, pick: {},
+    lines: {}, active: [], feats: [],
+    third: { mode: prev?.third.mode === 'pass' ? 'pass' : 'host', passIntro: true },
+    saas: { yearDisc: 0 }, lic: { disc: 0 }, setup: { disc: 0 },
+  }, erp);
+}
+
+/* ---------------- Storage ---------------- */
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (s && s.v === 2 && s.catalog && Array.isArray(s.quotes) && s.cur) {
+      if (s.catalogVer === CATALOG_VER && !s.hostExtras) localStorage.setItem(KEY + ':backup2', JSON.stringify(s));
+      if (!s.picks) localStorage.setItem(KEY + ':backup3', JSON.stringify(s));
+      if (s.catalogVer !== CATALOG_VER) localStorage.setItem(KEY + ':backup', JSON.stringify(s));
+      if (!s.fullPrice) localStorage.setItem(KEY + ':backup5', JSON.stringify(s));
+      if (!s.rates) localStorage.setItem(KEY + ':backup4', JSON.stringify(s));
+      const m = migrate(s);
+      // One time: the unsaved quote moves to the simple price list. Saved quotes keep theirs.
+      if (!m.rates) {
+        m.rates = true;
+        if (!m.cur.id) { m.cur.saas.base = 0; m.cur.saas.perUser = 800; m.cur.setup.fee = 5000; }
+      }
+      m.fullPrice = true;
+      // One time: the unsaved quote stops billing apps the client pays for.
+      if (!m.appsNote) { m.appsNote = true; if (!m.cur.id && m.cur.third.mode === 'bundle') m.cur.third.mode = 'host'; }
+      m.catalog.erp = m.catalog.erp || erpFrom(m.cur);
+      return m;
+    }
+  } catch (e) { /* use defaults */ }
+  const s = { v: 2, catalogVer: CATALOG_VER, hostExtras: true, picks: true, rates: true, fullPrice: true, appsNote: true, settings: defaultSettings(), catalog: defaultCatalog(), quotes: [], cur: null };
+  s.catalog.erp = defaultErp(); s.cur = newQuote(s.catalog.erp); syncDerived(s.cur, s.catalog);
+  return s;
+}
+let storageOk = true;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { if (storageOk) { storageOk = false; toast('Browser storage blocked. Open in Safari/Chrome, not a preview.'); } }
+}
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ---------------- Model ---------------- */
+const findSvc = id => state.catalog.services.find(s => s.id === id);
+const lineFrom = (svc, p, qty = 1) => ({ pid: p.id, name: p.name, unit: p.unit, price: n(p.price), introPrice: n(p.introPrice), introMonths: n(p.introMonths), setup: n(p.setup), included: n(p.included), maxUsers: n(p.maxUsers), maxReq: n(p.maxReq), note: p.note || '', svcName: svc.name, qty });
+const isStale = p => !p.verified || (Date.now() - Date.parse(p.verified)) / 864e5 > n(state.settings.staleDays);
+
+// Daily backup is priced per server plan, so its line follows the server it protects.
+const DAILY = { dayapp: 'app', daydb: 'db' };
+function dailyFor(q, svc) {
+  const k = KVM(q.lines[DAILY[svc.id]]?.name);
+  return svc.providers.find(p => k ? KVM(p.name) === k : !KVM(p.name)) || svc.providers[0];
+}
+// Ticked per quote in the Third-party card, not through a feature. daily covers both servers.
+const OPTIONAL = { dayapp: 'daily', daydb: 'daily', sec: 'sec', domain: 'domain', email: 'email', backup: 'backup' };
+const ONE_QTY = ['app', 'db', 'files', 'domain', 'dayapp', 'daydb', 'sec'];
+// Quotes saved before the tick boxes: keep exactly what they had.
+const picksOf = q => q.pick || Object.fromEntries(Object.entries(OPTIONAL).filter(([id]) => q.active.includes(id)).map(([, k]) => [k, true]));
+const featureIds = (q, catalog) => new Set(catalog.features.filter(f => f.required || q.features[f.id]).flatMap(f => f.services));
+// Copies what the quote needs from the catalog into the quote itself, so saved
+// quotes keep their prices even when the catalog changes later.
+function syncDerived(q, catalog = state.catalog) {
+  const pick = q.pick = picksOf(q), ids = featureIds(q, catalog);
+  q.feats = catalog.features.filter(f => f.required || q.features[f.id]).map(f => ({ id: f.id, name: f.name, addonM: n(f.addonM), addonL: n(f.addonL) }));
+  const on = id => OPTIONAL[id] ? !!pick[OPTIONAL[id]] && (!DAILY[id] || on(DAILY[id])) : ids.has(id) && (id === 'files' || pick[id] !== false);
+  q.active = [];
+  for (const s of catalog.services) {
+    if (!s.providers.length || !(ids.has(s.id) || OPTIONAL[s.id])) continue;
+    if (!q.lines[s.id]) {
+      const p = DAILY[s.id] ? dailyFor(q, s) : s.id === 'files' && s.providers.find(x => /OneDrive/i.test(x.name)) || s.providers[0];
+      q.lines[s.id] = lineFrom(s, p);
+    }
+    q.lines[s.id].svcName = s.name;
+    if (on(s.id)) q.active.push(s.id);
+  }
+  // Security is charged per Hostinger server in use.
+  if (q.lines.sec) q.lines.sec.qty = ['app', 'db'].filter(id => q.active.includes(id) && KVM(q.lines[id].name)).length;
+}
+
+// App and database on one server share its CPU and RAM, so the app gets half.
+const sharedDb = q => q.active.includes('db') && /^same as app/i.test(q.lines.db?.name || '');
+function capacity(q) {
+  const f = sharedDb(q) ? 0.5 : 1, sel = q.active.includes('app') ? q.lines.app : null;
+  const row = (p, on) => ({ name: p.name, req: Math.floor(n(p.maxReq) * f), users: Math.floor(n(p.maxUsers) * f), on });
+  const provs = (findSvc('app')?.providers || []).filter(p => n(p.maxReq));
+  const rows = provs.map(p => p.id === sel?.pid ? row(sel, true) : row(p, false));
+  if (sel && n(sel.maxReq) && !rows.some(x => x.on)) rows.unshift(row(sel, true));
+  return { rows, shared: f < 1 };
+}
+
+// Months the client pays for at a time. perUser3/6/12 = price for the whole period, empty = monthly price.
+const PERIODS = { 1: 'month', 3: '3 months', 6: '6 months', 12: 'year' };
+const periodOf = q => PERIODS[q.period] ? +q.period : 1;
+const periodPrice = (saas, m) => (m > 1 && n(saas['perUser' + m])) || n(saas.perUser) * m;
+// Empty period prices show the normal price as a hint.
+function showPeriodPrices(attr, saas) {
+  for (const m of [3, 6, 12]) {
+    const el = document.querySelector(`[${attr}="saas.perUser${m}"]`);
+    el.placeholder = n(saas.perUser) * m;
+    if (document.activeElement !== el) el.value = n(saas['perUser' + m]) || '';
+  }
+}
+const HOSTING = ['app', 'db', 'backup', 'dayapp', 'daydb', 'sec'];
+function calc(q) {
+  const users = Math.max(0, n(q.users));
+  // u: only quotes saved before the usage fields were removed still carry it.
+  const u = q.usage, msgs = u ? n(u.hearings) * n(u.reminders) * n(u.recipients) : 0;
+  const qtyOf = l => (l.unit === 'user' ? users : l.unit === 'msg' || l.unit === 'sms' ? msgs : l.unit === 'gb' ? n(u?.gb) : n(l.qty));
+  const hostOnly = q.third.mode === 'host';
+  const all = q.active.filter(id => q.lines[id]).map(id => {
+    const l = q.lines[id], qty = Math.max(0, qtyOf(l)), bill = Math.max(0, qty - n(l.included));
+    const perM = p => (l.unit === 'year' ? n(p) / 12 : n(p)) * bill;
+    const reg = perM(l.price), im = Math.max(0, n(l.introMonths)), intro = im ? perM(l.introPrice) : reg;
+    // Vendor cost for years 1..3: intro months first, then regular price.
+    const years = [0, 1, 2].map(y => { const mi = Math.min(12, Math.max(0, im - 12 * y)); return intro * mi + reg * (12 - mi); });
+    return { id, l, qty, monthly: reg, introMonthly: intro, im, years, setup: n(l.setup) };
+  });
+  const lines = hostOnly ? all.filter(x => HOSTING.includes(x.id)) : all;
+  const apps = hostOnly ? all.filter(x => !HOSTING.includes(x.id) && x.monthly) : [];
+  const sum = a => a.reduce((x, y) => x + y, 0);
+  const Y = [0, 1, 2];
+  const thirdM = sum(lines.map(x => x.monthly));
+  const thirdSetup = sum(lines.map(x => x.setup));
+  const costY = Y.map(y => sum(lines.map(x => x.years[y])));
+  const regY = thirdM * 12;
+  const bundle = q.third.mode !== 'pass';
+  const passIntro = q.third.passIntro !== false;
+  // Third-party amount the client pays each year (all vendor prices include GST).
+  const clientY = costY.map(c => bundle && !passIntro ? regY : c);
+  // Hosting (app + database server) share of clientY, shown as its own row.
+  const host = lines.filter(x => x.id === 'app' || x.id === 'db');
+  const hostY = Y.map(y => sum(host.map(x => bundle && !passIntro ? x.monthly * 12 : x.years[y])));
+  const servers = sum(host.filter(x => !(x.id === 'db' && sharedDb(q))).map(x => x.qty));
+  const hostLabel = !host.length ? 'Hosting' : `Hosting (${nf(servers)} server${servers === 1 ? '' : 's'}: ${host.map(x => x.id === 'db' ? 'DB' : 'app').join(' + ')})`;
+  const hostSetup = sum(host.map(x => x.setup));
+  const bk = lines.filter(x => ['backup', 'dayapp', 'daydb', 'sec'].includes(x.id));
+  const bkY = Y.map(y => sum(bk.map(x => bundle && !passIntro ? x.monthly * 12 : x.years[y])));
+  const bkSetup = sum(bk.map(x => x.setup));
+  const discY = Y.map(y => regY - clientY[y]);
+  const marginY = Y.map(y => bundle ? clientY[y] - costY[y] : 0);
+  const addonM = sum(q.feats.map(f => f.addonM));
+  const addonL = sum(q.feats.map(f => f.addonL));
+  const setupNet = n(q.setup.fee) * (1 - n(q.setup.disc) / 100);
+
+  // once = your one-time fee; yours[y] = your recurring fee in year y. No GST (not registered).
+  const model = (once, yours) => {
+    const y = Y.map(i => yours[i] + clientY[i] + (i === 0 ? once + thirdSetup : 0));
+    const own = Y.map(i => yours[i] + (i === 0 ? once : 0));
+    const rev = Y.map(i => own[i] + marginY[i]);
+    return {
+      once, yours, y, own, oneTot: once + thirdSetup,
+      m1: (yours[0] + clientY[0]) / 12, y1Tot: y[0], tot3: sum(y), own3: sum(own),
+      rev1: rev[0], rev3: sum(rev), disc1: discY[0], disc3: sum(discY),
+    };
+  };
+  // Markup is on my own software price only, never on hosting or third-party apps.
+  const saasF = 1 + n(q.saas.markup) / 100, licF = 1 + n(q.lic.markup) / 100;
+  const months = periodOf(q), perUserP = periodPrice(q.saas, months), perUser = perUserP / months;
+  const saasList = n(q.saas.base) + perUser * users + addonM;
+  const saasAppM = saasList * saasF;
+  const saasAppY = saasAppM * 12 * (1 - n(q.saas.yearDisc) / 100);
+  const licFee = (n(q.lic.fee) + addonL) * licF;
+  const licNet = licFee * (1 - n(q.lic.disc) / 100);
+  const amc = licNet * n(q.lic.amcPct) / 100;
+  const amcFrom = Math.max(1, Math.round(n(q.lic.amcFrom) || 2));
+  const saas = model(setupNet, Y.map(() => saasAppY));
+  const lic = model(licNet + setupNet, Y.map(i => i + 1 >= amcFrom ? amc : 0));
+  return { users, months, perUserP, perUser, lines, hostOnly, apps, appsM: sum(apps.map(x => x.monthly)), thirdM, thirdSetup, costY, regY, clientY, hostY, hostSetup, hostLabel, bkY, bkSetup, discY, bundle, passIntro, saasF, saasList, licFee, addonM, addonL, setupNet, saasAppM, saasAppY, licNet, amc, amcFrom, saas, lic };
+}
+
+let state = load();
+let catalogDirty = false;
+
+/* ---------------- Quote tab ---------------- */
+const getPath = (o, p) => p.split('.').reduce((a, k) => a?.[k], o);
+const setPath = (o, p, v) => { const k = p.split('.'); const last = k.pop(); k.reduce((a, x) => a[x], o)[last] = v; };
+const val = el => el.type === 'checkbox' ? el.checked : el.type === 'number' ? n(el.value) : el.value;
+
+function renderQuote() {
+  const q = state.cur;
+  $$('#tab-quote [data-bind]').forEach(el => {
+    const v = getPath(q, el.dataset.bind);
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v ?? '';
+  });
+  $('#feats').innerHTML = state.catalog.features.map(f => {
+    const on = f.required || q.features[f.id];
+    const add = [n(f.addonM) ? `+${rs(f.addonM)}/mo SaaS` : '', n(f.addonL) ? `+${rs(f.addonL)} license` : ''].filter(Boolean).join(' · ');
+    return `<label class="chk"><input type="checkbox" data-feat="${f.id}"${on ? ' checked' : ''}${f.required ? ' disabled' : ''}>
+      <span>${esc(f.name)}${add ? `<div class="hint" style="margin:0">${add}</div>` : ''}</span></label>`;
+  }).join('');
+  renderLines(); renderSummary();
+}
+
+let editPrices = false;
+// One row per tick box. Rows for optional items show their price before they are ticked.
+function svcRows(q) {
+  const ids = featureIds(q, state.catalog), pick = picksOf(q), has = id => q.lines[id] && findSvc(id);
+  const rows = [['app', ['app']], ['db', ['db']], ['daily', ['dayapp', 'daydb']], ['sec', ['sec']], ['domain', ['domain']], ['email', ['email']], ['files', ['files']]];
+  if (pick.backup) rows.splice(2, 0, ['backup', ['backup']]);
+  const known = new Set(rows.flatMap(r => r[1]));
+  state.catalog.services.forEach(s => { if (ids.has(s.id) && !known.has(s.id) && !OPTIONAL[s.id]) rows.push([s.id, [s.id]]); });
+  return rows.map(([key, list]) => ({ key, ids: list.filter(has), on: list.some(id => q.active.includes(id)) })).filter(x => x.ids.length);
+}
+// Price now and the regular price later, in the unit the vendor bills (month or year).
+function rowPrices(q) {
+  const rows = svcRows(q), all = calc({ ...q, third: { ...q.third, mode: 'bundle' }, active: rows.flatMap(r => r.ids) }).lines, out = {};
+  for (const r of rows) {
+    let xs = all.filter(x => r.ids.includes(x.id));
+    if (r.on) xs = xs.filter(x => q.active.includes(x.id));
+    const yearly = xs.every(x => x.l.unit === 'year'), f = yearly ? 12 : 1, per = yearly ? '/yr' : '/mo';
+    const add = k => xs.reduce((a, x) => a + x[k], 0) * f, now = add('introMonthly'), reg = add('monthly'), im = Math.max(0, ...xs.map(x => x.im));
+    out[r.key] = `<b>${rs(now)}${per}</b>` + (Math.round(now) !== Math.round(reg) ? `<small>${rs(reg)} after ${im} mo</small>` : '');
+  }
+  return out;
+}
+
+function renderLines() {
+  const q = state.cur, users = n(q.users), price = rowPrices(q);
+  $('#btn-edit').textContent = editPrices ? 'Done' : 'Edit prices';
+  $('#lines').innerHTML = svcRows(q).map(r => {
+    const id = r.ids[0], l = q.lines[id], svc = findSvc(id), provs = svc.providers, notes = [];
+    const fixed = r.key === 'files';
+    let sub = `<small>${esc(l.name)}${n(l.qty) !== 1 && r.key !== 'sec' ? ` × ${nf(l.qty)}` : ''}</small>`;
+    if (r.key === 'daily') sub = `<small>App and database server. Weekly backup is free</small>`;
+    else if (r.key === 'sec') sub = `<small>${esc(l.name)}, ${nf(l.qty)} server${n(l.qty) === 1 ? '' : 's'}</small>`;
+    else if (!fixed && provs.length > 1) {
+      sub = `<select data-prov="${id}" aria-label="${esc(svc.name)} plan">` + provs.map(p => `<option value="${p.id}"${p.id === l.pid ? ' selected' : ''}>${esc(ONE_QTY.slice(0, 2).includes(id) ? p.name.replace(/^Hostinger /, '') : p.name)}</option>`).join('')
+        + (provs.some(p => p.id === l.pid) ? '' : `<option value="" selected>${esc(l.name)} (saved)</option>`) + '</select>';
+    }
+    const half = id === 'app' && sharedDb(q) ? 0.5 : 1, lim = Math.floor(n(l.maxUsers) * half);
+    if (r.on && lim && users > lim) {
+      const fit = provs.filter(p => n(p.maxUsers) * half >= users).sort((a, b) => n(a.price) - n(b.price))[0];
+      notes.push(`Over capacity (max ${nf(lim)} users)` + (fit ? ` <button class="link" data-switch="${id}|${fit.id}">use ${esc(fit.name)}</button>` : ''));
+    }
+    if (r.key === 'sec' && !provs.find(p => p.id === l.pid)?.verified) notes.push('Price not confirmed');
+    return `<div class="svc${r.on ? '' : ' no'}"><input type="checkbox" id="pk-${r.key}" data-pick="${r.key}"${r.on ? ' checked' : ''}${fixed ? ' disabled' : ''}>
+      <div class="sn"><label for="pk-${r.key}">${esc(r.key === 'daily' ? 'Hostinger daily backup' : svc.name)}</label>${sub}${notes.map(x => `<small class="warn">${x}</small>`).join('')}</div>
+      <div class="sp num" id="amt-${r.key}">${price[r.key]}</div>${editPrices && r.on ? r.ids.filter(x => q.active.includes(x)).map(editRow).join('') : ''}</div>`;
+  }).join('');
+}
+function editRow(id) {
+  const q = state.cur, l = q.lines[id], svc = findSvc(id), cp = svc.providers.find(p => p.id === l.pid), hints = [];
+  if (l.note) hints.push(esc(l.note));
+  if (cp && (n(cp.price) !== n(l.price) || n(cp.introPrice) !== n(l.introPrice) || n(cp.introMonths) !== n(l.introMonths) || cp.unit !== l.unit)) hints.push(`Catalog ${rp(n(cp.price))} <button class="link" data-sync="${id}">use</button>`);
+  if (cp) {
+    const v = cp.verified ? `verified ${fdate(cp.verified)}` : 'price not verified';
+    hints.push(isStale(cp) ? `<span class="warn">${v}</span>` : v);
+    if (cp.url) hints.push(`<a href="${esc(cp.url)}" target="_blank" rel="noopener">source</a>`);
+  }
+  const qty = !ONE_QTY.includes(id) && l.unit !== 'user' && UNITS[l.unit];
+  return `<div class="ed">${DAILY[id] ? `<div class="hint">${esc(l.svcName)}</div>` : ''}<div class="grid2" style="align-items:end">
+      <div><label class="f">Price ₹ ${UNITS[l.unit] || ''}</label><input type="number" inputmode="decimal" min="0" step="any" data-lprice="${id}" value="${esc(l.price)}"></div>
+      ${qty ? `<div><label class="f">Qty</label><input type="number" inputmode="numeric" min="0" data-lqty="${id}" value="${esc(l.qty)}"></div>` : ''}
+    </div><div class="hint">${hints.join(' · ')}</div></div>`;
+}
+
+// Front page: both options as two carts with the same users and the same hosting items.
+const appPrice = x => x.l.unit === 'year' ? `${rs(x.monthly * 12)} / year` : `${rs(x.monthly)} / month`;
+function renderCart(q, r) {
+  const M = r.months, per = M === 1 ? 'per month' : `for ${M === 12 ? '1 year' : PERIODS[M]}`;
+  $$('#seg button').forEach(b => b.classList.toggle('on', +b.dataset.period === M));
+  $('#apps-note').classList.toggle('hidden', !r.apps.length);
+  $('#apps-note').innerHTML = `<h2>Third-party apps needed (not in total)</h2>
+    ${r.apps.map(x => `<div class="ci"><div>${esc(x.l.svcName)}<small>${esc(x.l.name)}</small></div><div class="num">about ${appPrice(x)}</div></div>`).join('')}
+    <div class="ci t"><div>Approx. cost for client</div><div class="num">${rs(r.appsM)} / month</div></div>
+    <div class="hint">Client pays the vendor directly. Cost depends on plan and usage.</div>`;
+  const item = (label, sub, amt, when) => `<div class="ci"><div>${label}${sub ? `<small>${sub}</small>` : ''}</div><div class="num">${rs(amt)}<small>${when}</small></div></div>`;
+  const total = (label, amt, cls = '', sub = '') => `<div class="ci t ${cls}"><div>${label}${sub ? `<small>${sub}</small>` : ''}</div><div class="num">${rs(amt)}</div></div>`;
+  const hostM = r.clientY[0] / 12;
+  // SaaS follows the chosen period; License + AMC is always shown per year.
+  const hosting = (mon, when) => !r.lines.length ? '' : item(r.hostOnly ? 'Hosting' : 'Hosting and apps', r.lines.map(x => `${esc(x.l.svcName)} ${rs(x.years[0] / 12 * mon)}`).join('<br>') + (r.bundle ? '' : '<br>Client pays vendors, not in total'), hostM * mon, when)
+    + (r.thirdSetup ? item('Vendor setup', '', r.thirdSetup, 'one time') : '');
+  const inM = r.bundle ? hostM : 0, inOnce = r.bundle ? r.thirdSetup : 0;
+  const saasM = r.saasAppY / 12 + inM;
+  const y1 = m => r.bundle ? m.y[0] : m.own[0];
+  const perUser = r.perUserP * r.saasF, base = n(q.saas.base) * r.saasF * M, addon = r.addonM * r.saasF * M;
+  const swSub = `${nf(r.users)} user${r.users === 1 ? '' : 's'} × ${rs(perUser)}` + (base ? ` + ${rs(base)} base` : '') + (addon ? ` + ${rs(addon)} features` : '') + (n(q.saas.yearDisc) ? `, ${n(q.saas.yearDisc)}% off` : '');
+  const card = (k, body, m) => {
+    const on = q.model === 'both' || q.model === k;
+    return `<div class="card${on ? '' : ' out'}"><div class="ch"><h2>${MODEL_NAME[k]}</h2><label><input type="checkbox" data-inc="${k}"${on ? ' checked' : ''}> In PDF</label></div>${body}${total('Year 1 total', y1(m), k === 'lic' ? 'y1' : '', k === 'lic' && r.amcFrom > 1 ? 'With license and setup, AMC not due yet' : 'With one-time charges')}</div>`;
+  };
+  $('#both').innerHTML = `<div><span>SaaS</span><b class="num">${rs(saasM * M)}</b><small>total ${per}</small>${M > 1 ? `<small>(${rs(saasM)} / month)</small>` : ''}<small>+ ${rs(r.setupNet + inOnce)} one time</small></div>
+    <div><span>License + AMC</span><b class="num">${rs(r.licNet + r.setupNet + inOnce)}</b><small>one time</small><small>+ ${rs(r.amc)} AMC / year</small>${inM ? `<small>+ ${rs(inM * 12)} hosting / year</small>` : ''}</div>`;
+  $('#cart').innerHTML =
+    card('saas',
+      item('Software', swSub, r.saasAppY / 12 * M, per) + hosting(M, per) + item('Setup', '', r.setupNet, 'one time')
+      + total(M === 1 ? 'Total monthly cost' : `Total ${per}`, saasM * M, 'y1', M > 1 ? `${rs(saasM)} per month` : ''), r.saas) +
+    card('lic',
+      item('License', 'Unlimited users', r.licNet, 'one time') + item('Setup', '', r.setupNet, 'one time')
+      + item('AMC', `From year ${r.amcFrom}`, r.amc, 'per year') + hosting(12, 'per year'), r.lic);
+  const lim = capacity(q).rows.find(x => x.on)?.users, l = q.lines.app, half = sharedDb(q) ? 0.5 : 1;
+  let warn = '';
+  if (lim && r.users > lim) {
+    const fit = (findSvc('app')?.providers || []).filter(p => n(p.maxUsers) * half >= r.users).sort((a, b) => n(a.price) - n(b.price))[0];
+    warn = `${esc(l.name)} is for up to ${nf(lim)} users.` + (fit ? ` <button class="link" data-switch="app|${fit.id}">Use ${esc(fit.name)}</button>` : '');
+  }
+  $('#cart-warn').innerHTML = warn;
+}
+
+function renderSummary() {
+  const q = state.cur, r = calc(q);
+  showPeriodPrices('data-bind', q.saas);
+  renderCart(q, r);
+  for (const [k, html] of Object.entries(rowPrices(q))) { const el = document.getElementById('amt-' + k); if (el) el.innerHTML = html; }
+  const cap = capacity(q);
+  $('#cap').innerHTML = '<tr><th>Server</th><th>Concurrent requests</th><th>Max users</th></tr>' + cap.rows.map(x =>
+    `<tr class="${x.on ? 'tot' : ''}"><td>${esc(x.name)}${x.on ? ' (selected)' : ''}</td><td>${nf(x.req)}</td><td>${x.users ? nf(x.users) : '–'}</td></tr>`).join('');
+  $('#cap-note').textContent = (cap.shared ? 'App and database share one server, so limits are halved. ' : 'App server only, database on its own server. ') + 'Estimates, confirm with a load test. Edit in Catalog. Shown on the PDF.';
+  const tt = (a, b, cls = '') => `<tr class="${cls}"><td>${a}</td><td>${rs(b / 12)}</td><td>${rs(b)}</td></tr>`;
+  $('#third-total').innerHTML = '<tr><th></th><th>Per month</th><th>Per year</th></tr>' + (r.costY[0] < r.regY ? tt('Regular price', r.regY) + tt('First-year vendor discount', r.costY[0] - r.regY, 'rev') : '') + tt(r.hostOnly ? 'Hosting, in my bill' : 'Total', r.costY[0], 'tot') + (r.apps.length ? tt('Apps, client pays (approx.)', r.appsM * 12) : '');
+  const info = [`${r.hostOnly ? 'Hosting' : 'Third-party'} cost ${rs(r.thirdM)}/mo`];
+  if (r.apps.length) info.push(`apps about ${rs(r.appsM)}/mo paid by client, not included below`);
+  if (!r.bundle) info.push('client pays vendors directly (included below as estimate)');
+  if (r.thirdSetup) info.push(`third-party setup ${rs(r.thirdSetup)}`);
+  const save1 = r.regY - r.costY[0];
+  if (save1 > 0) info.push(`first-year vendor discount ${rs(save1)}` + (r.bundle ? (r.passIntro ? ', passed to client' : ', kept as your margin') : ''));
+  $('#sum-info').textContent = info.join(' · ');
+
+  const cols = q.model === 'both' ? ['saas', 'lic'] : [q.model];
+  const row = (label, get, cls = '') => {
+    const b = cls.includes('cmp') && q.model === 'both' ? (get(r.saas) <= get(r.lic) ? 'saas' : 'lic') : null;
+    return `<tr class="${cls}${b ? ' best' : ''}"><td>${label}</td>${cols.map(c => `<td class="${b === c ? 'b' : ''}">${rs(get(r[c]))}</td>`).join('')}</tr>`;
+  };
+  // Monthly figures exist only for SaaS.
+  const mrow = (label, get, cls = '') => !cols.includes('saas') ? '' : `<tr class="${cls}"><td>${label}</td>${cols.map(c => `<td>${c === 'saas' ? rs(get(r.saas)) : '–'}</td>`).join('')}</tr>`;
+  $('#summary').innerHTML =
+    `<tr><th></th>${cols.map(c => `<th>${MODEL_NAME[c]}</th>`).join('')}</tr>` +
+    row('One-time', m => m.oneTot) +
+    mrow('Software per month, year 1', m => m.yours[0] / 12) +
+    mrow(`${r.hostLabel} per month, year 1`, () => r.hostY[0] / 12) +
+    (r.bkY.some(Boolean) ? mrow('Backup and security per month, year 1', () => r.bkY[0] / 12) : '') +
+    (r.hostOnly ? '' : mrow('Other third-party per month, year 1', () => (r.clientY[0] - r.hostY[0] - r.bkY[0]) / 12)) +
+    mrow('Monthly total, year 1', m => m.m1, 'tot') +
+    row('Year 1 total', m => m.y[0], 'tot cmp') +
+    row('Year 2', m => m.y[1], 'cmp') +
+    row('Year 3', m => m.y[2], 'cmp') +
+    row('3-year total', m => m.tot3, 'tot cmp') +
+    (r.discY[0] > 0 ? row('Vendor discount to client, year 1', m => m.disc1) : '') +
+    row('Your revenue, year 1', m => m.rev1, 'rev') +
+    row('Your revenue, 3 years', m => m.rev3, 'rev');
+
+  // SaaS month split: what each part costs in total and as a share per user.
+  const part = (label, amt, cls = '') => `<tr class="${cls}"><td>${label}</td><td>${rs(amt)}</td><td>${r.users ? rs(amt / r.users) : '–'}</td></tr>`;
+  const paidBy = r.bundle ? '' : ' (client pays vendors)';
+  const opt = (label, amt) => amt ? part(label, amt) : '';
+  $('#split').innerHTML = !cols.includes('saas') ? '' : `<h2 style="margin-top:18px">SaaS monthly split, year 1 (${nf(r.users)} users)</h2><table>
+    <tr><th></th><th>Total / month</th><th>Per user</th></tr>` +
+    part(`User charge (${nf(r.users)} × ${rs(r.perUser)})`, r.perUser * r.users) +
+    opt('Base charge', n(q.saas.base)) +
+    opt('My extra charges (features)', r.addonM) +
+    opt(`My markup (${n(q.saas.markup)}%)`, r.saasAppM - r.saasList) +
+    opt('Yearly prepay discount', r.saasAppY / 12 - r.saasAppM) +
+    part('Software', r.saasAppY / 12, 'tot rev') +
+    part(r.hostLabel + paidBy, r.hostY[0] / 12) +
+    opt('Backup and security' + paidBy, r.bkY[0] / 12) +
+    (r.hostOnly ? '' : part('Other third-party apps' + paidBy, (r.clientY[0] - r.hostY[0] - r.bkY[0]) / 12)) +
+    part('All-in total', r.saas.m1, 'tot') + '</table>';
+
+  // License split per year: AMC is charged on the license only, never on third-party apps.
+  const yr = (label, v, cls = '') => `<tr class="${cls}"><td>${label}</td>${v.map(x => `<td>${rs(x)}</td>`).join('')}</tr>`;
+  $('#split-lic').innerHTML = !cols.includes('lic') ? '' : `<h2 style="margin-top:18px">License + AMC yearly split</h2><table>
+    <tr><th></th><th>Year 1</th><th>Year 2</th><th>Year 3</th></tr>` +
+    yr(`License (one-time${n(q.lic.markup) ? `, incl. ${n(q.lic.markup)}% markup` : ''})`, [r.licNet, 0, 0]) +
+    yr('Setup (one-time)', [r.setupNet, 0, 0]) +
+    yr(`AMC (${n(q.lic.amcPct)}% of license)`, r.lic.yours) +
+    yr('Software', r.lic.own, 'tot rev') +
+    yr(r.hostLabel + paidBy, r.hostY.map((h, i) => h + (i ? 0 : r.hostSetup))) +
+    (r.bkY.some(Boolean) ? yr('Backup and security' + paidBy, r.bkY.map((b, i) => b + (i ? 0 : r.bkSetup))) : '') +
+    (r.hostOnly ? '' : yr('Other third-party apps' + paidBy, r.clientY.map((c, i) => c - r.hostY[i] - r.bkY[i] + (i ? 0 : r.thirdSetup - r.hostSetup - r.bkSetup)))) +
+    yr('All-in total', r.lic.y, 'tot') + '</table>';
+
+  const bar = [['SaaS / month', r.saas.m1], ['SaaS year 1', r.saas.y1Tot], ['License year 1', r.lic.y1Tot]];
+  bar.forEach(([l, v], i) => { $('#bl' + (i + 1)).textContent = l; $('#bv' + (i + 1)).textContent = rs(v); });
+  $('#quote-no').textContent = q.no ? `Quote ${q.no}` : 'Not saved yet';
+  $('#hdr-sub').textContent = (q.name || 'New quote') + (q.id ? '' : ' · unsaved');
+}
+
+// Server plan changed: move its daily backup line to the same plan.
+function followServer(q, id) {
+  const d = Object.keys(DAILY).find(x => DAILY[x] === id), svc = d && findSvc(d), l = q.lines[d];
+  if (svc && l) q.lines[d] = lineFrom(svc, dailyFor(q, svc), l.qty);
+}
+$('#tab-quote').addEventListener('input', e => {
+  const el = e.target, q = state.cur, d = el.dataset;
+  if (d.bind) {
+    setPath(q, d.bind, val(el)); save();
+    if (d.bind === 'third.mode') renderQuote(); else { renderLines(); renderSummary(); }
+  } else if (d.inc) {
+    // Which options go into the PDF. At least one stays ticked.
+    const on = k => k === d.inc ? el.checked : q.model === 'both' || q.model === k;
+    if (!on('saas') && !on('lic')) { el.checked = true; toast('Keep at least one option'); return; }
+    q.model = on('saas') && on('lic') ? 'both' : on('saas') ? 'saas' : 'lic'; save(); renderSummary();
+  } else if (d.feat) {
+    q.features[d.feat] = el.checked; syncDerived(q); save(); renderLines(); renderSummary();
+  } else if (d.pick) {
+    q.pick = { ...picksOf(q), [d.pick]: el.checked }; syncDerived(q); save(); renderLines(); renderSummary();
+  } else if (d.prov) {
+    const svc = findSvc(d.prov), p = svc?.providers.find(x => x.id === el.value);
+    if (!p) return;
+    q.lines[d.prov] = lineFrom(svc, p, q.lines[d.prov]?.qty ?? 1); followServer(q, d.prov); syncDerived(q); save(); renderLines(); renderSummary();
+  } else if (d.lprice) {
+    q.lines[d.lprice].price = n(el.value); save(); renderSummary();
+  } else if (d.lqty) {
+    q.lines[d.lqty].qty = n(el.value); save(); renderSummary();
+  }
+});
+$('#tab-quote').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const q = state.cur;
+  if (b.dataset.period) {
+    q.period = +b.dataset.period; save(); renderSummary();
+  } else if (b.dataset.step) {
+    q.users = Math.max(1, Math.round(n(q.users)) + n(b.dataset.step)); $('[data-bind="users"]').value = q.users;
+    save(); renderLines(); renderSummary();
+  } else if ('back' in b.dataset) {
+    history.state?.custom ? history.back() : showCustom(false);
+  } else if (b.dataset.sync) {
+    const id = b.dataset.sync, svc = findSvc(id), p = svc?.providers.find(x => x.id === q.lines[id].pid);
+    if (p) { q.lines[id] = lineFrom(svc, p, q.lines[id].qty); save(); renderLines(); renderSummary(); }
+  } else if (b.dataset.switch) {
+    const [id, pid] = b.dataset.switch.split('|'), svc = findSvc(id), p = svc?.providers.find(x => x.id === pid);
+    if (p) { q.lines[id] = lineFrom(svc, p, q.lines[id]?.qty ?? 1); followServer(q, id); syncDerived(q); save(); renderLines(); renderSummary(); }
+  }
+});
+
+// Inside page with every custom price. The phone's back button returns to the quote.
+function showCustom(on) {
+  $('#v-cart').classList.toggle('hidden', on); $('#v-custom').classList.toggle('hidden', !on); $('#bar').classList.toggle('hidden', !on);
+  window.scrollTo(0, 0);
+}
+$('#btn-custom').onclick = () => { history.pushState({ custom: 1 }, ''); showCustom(true); };
+window.addEventListener('popstate', () => { if (!$('#tab-quote').classList.contains('hidden')) showCustom(!!history.state?.custom); });
+$('#btn-edit').onclick = () => { editPrices = !editPrices; renderLines(); };
+$('#btn-refresh').onclick = () => {
+  if (!confirm('Reload my ERP prices and all third-party prices from Catalog? Discounts and providers you picked are kept where they still exist.')) return;
+  const q = state.cur, old = q.lines;
+  q.lines = {}; delete q.usage; applyErp(q, state.catalog.erp);
+  for (const svc of state.catalog.services) {
+    const o = old[svc.id], p = o && (svc.providers.find(x => x.id === o.pid) || svc.providers.find(x => x.name === o.name));
+    if (p) q.lines[svc.id] = lineFrom(svc, p, o.qty);
+  }
+  syncDerived(q); save(); renderQuote(); toast('Prices reloaded');
+};
+function doSave() {
+  const q = state.cur;
+  if (!String(q.name).trim()) {
+    window.scrollTo(0, 0); $('[data-bind="name"]').focus(); toast('Enter client / quote name first'); return false;
+  }
+  if (!q.no) q.no = `Q-${new Date().getFullYear()}-${String(state.settings.nextNo++).padStart(3, '0')}`;
+  q.id = q.id || uid();
+  q.updated = Date.now(); q.created = q.created || q.updated;
+  const copy = structuredClone(q), i = state.quotes.findIndex(x => x.id === q.id);
+  if (i >= 0) state.quotes[i] = copy; else state.quotes.unshift(copy);
+  save(); renderSummary();
+  return true;
+}
+$('#btn-save').onclick = () => { if (doSave()) toast(storageOk ? `Saved ${state.cur.no}` : 'Saved for this session only (storage blocked)'); };
+$('#btn-new').onclick = () => {
+  if (!state.cur.id && !confirm('Discard current unsaved quote?')) return;
+  state.cur = newQuote(state.catalog.erp, state.cur); syncDerived(state.cur); save(); renderQuote(); window.scrollTo(0, 0);
+};
+$('#btn-pdf').onclick = () => {
+  if (!String(state.settings.biz).trim()) { showTab('profile'); toast('Add your business name first (shown on PDF)'); return; }
+  if (!doSave()) return;
+  $('#print').innerHTML = buildPrint(state.cur);
+  const t = document.title; document.title = `Quotation ${state.cur.no} ${state.cur.name}`;
+  window.addEventListener('afterprint', () => { document.title = t; }, { once: true });
+  window.print();
+};
+
+/* ---------------- PDF quotation ---------------- */
+function buildPrint(q) {
+  const r = calc(q), s = state.settings;
+  const date = new Date(q.updated || Date.now());
+  const valid = new Date(date.getTime() + n(s.validity) * 864e5);
+  const models = q.model === 'both' ? ['saas', 'lic'] : [q.model];
+  const biz = esc(s.biz || 'Your Business Name');
+  const hasDisc = r.bundle && r.passIntro && r.discY[0] > 0;
+  const money = x => (x ? (x < 0 ? '−' : '') + rs(Math.abs(x)) : '');
+  // Columns: One-time | Per month | Per year
+  const item = (label, sub, once, m, y, cls = '') =>
+    `<tr class="${cls}"><td>${label}${sub ? `<small>${sub}</small>` : ''}</td><td>${money(once)}</td><td>${money(m)}</td><td>${money(y)}</td></tr>`;
+  // Pass-through: client pays vendors directly, so our totals exclude third-party.
+  const T = m => ({ y: r.bundle ? m.y : m.own });
+  const managed = () => (r.bundle && r.lines.length ? item(r.hostOnly ? 'Hosting' : 'Third-party apps &amp; hosting', r.hostOnly ? r.lines.map(x => esc(x.l.svcName)).join(', ') : 'App-wise breakup below', 0, r.thirdM, r.thirdM * 12) : '')
+    + (r.bundle && r.thirdSetup ? item('Third-party setup', '', r.thirdSetup, 0, 0) : '')
+    + (hasDisc ? item('First-year discount on third-party apps', r.discY[1] > 0 ? `A further ${rs(r.discY[1])} off in year 2` : 'Vendor introductory offer', 0, 0, -r.discY[0], 'disc') : '');
+  const totals = t => `<div class="totals">
+      <div>Year 1<span class="v">${rs(t.y[0])}</span></div>
+      <div>Year 2<span class="v">${rs(t.y[1])}</span></div>
+      <div>Year 3<span class="v">${rs(t.y[2])}</span></div></div>`;
+  const table = (rows, yearly) => `<table class="items${yearly ? ' yearly' : ''}"><tr><th>Item</th><th>One-time</th><th>Per month</th><th>Per year</th></tr>${rows}</table>`;
+  const every = r.months === 1 ? 'every month' : `every ${PERIODS[r.months]}`;
+  const pay = (m, what) => `<div class="pay"><span>${what}, payable ${every} in advance</span><b>${rs(m * r.months)}</b></div>`;
+  const tag = i => models.length > 1 ? `Option ${'AB'[i]}: ` : '';
+
+  let body = '';
+  models.forEach((md, i) => {
+    if (md === 'saas') {
+      const sub = `${nf(r.users)} users · ${n(q.saas.base) ? `${rs(n(q.saas.base) * r.saasF)} base + ` : ''}${rs(r.perUser * r.saasF)} per user / month${r.addonM ? ' + add-ons' : ''}`;
+      body += `<div class="opt"><div class="opt-h"><b>${tag(i)}Cloud subscription (SaaS)</b><span>Hosted, managed and updated by us</span></div>
+        ${table(
+          item('Setup, data import &amp; training', '', n(q.setup.fee), 0, 0)
+          + (n(q.setup.disc) ? item(`Setup discount (${n(q.setup.disc)}%)`, '', -(n(q.setup.fee) - r.setupNet), 0, 0, 'disc') : '')
+          + item('Software subscription', sub, 0, r.saasAppM, r.saasAppM * 12)
+          + (n(q.saas.yearDisc) ? item(`Subscription discount (${n(q.saas.yearDisc)}%)`, '', 0, 0, -(r.saasAppM * 12 - r.saasAppY), 'disc') : '')
+          + managed())}
+        ${pay(r.saasAppY / 12 + (r.bundle ? r.clientY[0] / 12 : 0), r.bundle ? 'Subscription and hosting' : 'Subscription')}${totals(T(r.saas))}</div>`;
+    } else {
+      const fee = r.licFee;
+      body += `<div class="opt"><div class="opt-h"><b>${tag(i)}Perpetual license + AMC</b><span>Installed on your server</span></div>
+        ${table(
+          item('Software license', 'Unlimited users · perpetual · without source code', fee, 0, 0)
+          + (n(q.lic.disc) ? item(`License discount (${n(q.lic.disc)}%)`, '', -(fee - r.licNet), 0, 0, 'disc') : '')
+          + item('Installation, data import &amp; training', '', r.setupNet, 0, 0)
+          + item('Annual maintenance (AMC)', `${n(q.lic.amcPct)}% of license · from year ${r.amcFrom} · updates, fixes, support`, 0, 0, r.amc)
+          + managed(), true)}
+        ${totals(T(r.lic))}</div>`;
+    }
+  });
+
+  if (r.lines.length) {
+    // Vendor discount is shown only when it is passed on.
+    const showDisc = r.discY[0] > 0;
+    // License-only quotation: yearly figures only.
+    const F = q.model === 'lic' ? 12 : 1, U = F === 12 ? 'year' : 'month';
+    const rows = r.lines.map(x => {
+      const reg = x.monthly, first = showDisc ? x.years[0] / 12 : reg, off = (reg - first) * 12;
+      return `<tr><td>${esc(x.l.svcName)}<small>${esc(x.l.name)}</small></td><td>${rs(reg * F)}</td>`
+        + (showDisc ? `<td>${rs(first * F)}</td><td class="${off > 0 ? 'save' : ''}">${off > 0 ? '−' + rs(off) : '–'}</td>` : '') + '</tr>';
+    }).join('');
+    body += `<div class="keep"><h3>${r.hostOnly ? 'Hosting' : 'Third-party apps'}: ${r.bundle ? 'included in the price above' : 'paid by you directly to vendors'}</h3>
+      <table class="cmp"><tr><th>App / service</th><th>${showDisc ? `Regular / ${U}` : `Per ${U}`}</th>${showDisc ? '<th>First year / ' + U + '</th><th>First-year discount</th>' : ''}</tr>${rows}
+      <tr class="g"><td>Total</td><td>${rs(r.thirdM * F)}</td>${showDisc ? `<td>${rs(r.clientY[0] / 12 * F)}</td><td class="save">−${rs(r.discY[0])}</td>` : ''}</tr></table>
+      <div class="note">${r.hostOnly ? 'Hosting' : 'Third-party app'} prices include GST and are subject to change by the vendor.${showDisc && !r.bundle ? ' First-year rates need advance payment for the term set by each vendor.' : ''}</div></div>`;
+  }
+  if (r.apps.length) {
+    body += `<div class="keep"><h3>Third-party apps needed: not included in the price</h3>
+      <table class="cmp"><tr><th>App</th><th>Approx. cost</th></tr>
+      ${r.apps.map(x => `<tr><td>${esc(x.l.svcName)}<small>${esc(x.l.name)}</small></td><td>${appPrice(x)}</td></tr>`).join('')}
+      <tr class="g"><td>Approx. total</td><td>${rs(r.appsM)} / month</td></tr></table>
+      <div class="note">Paid by you directly to the vendor. Figures are approximate, include GST, and depend on the plan and usage.</div></div>`;
+  }
+  if (models.length > 1) {
+    const a = T(r.saas), b = T(r.lic);
+    const c = (l, x, y) => `<tr><td>${l}</td><td>${rs(x)}</td><td>${rs(y)}</td></tr>`;
+    body += `<div class="keep"><h3>Comparison</h3><table class="cmp">
+      <tr><th></th><th>Option A · SaaS</th><th>Option B · License</th></tr>
+      ${c('Year 1', a.y[0], b.y[0])}${c('Year 2', a.y[1], b.y[1])}${c('Year 3', a.y[2], b.y[2])}
+    </table></div>`;
+  }
+
+  const cap = capacity(q);
+  if (cap.rows.length) {
+    body += `<div class="keep"><h3>Server capacity</h3><table class="cmp">
+      <tr><th>App server</th><th>Concurrent requests</th><th>Max users</th></tr>
+      ${cap.rows.map(x => `<tr class="${x.on ? 'g' : ''}"><td>${esc(x.name)}${x.on ? '<small>Selected in this quotation</small>' : ''}</td><td class="${x.on ? 'low' : ''}">${nf(x.req)}</td><td class="${x.on ? 'low' : ''}">${x.users ? nf(x.users) : '–'}</td></tr>`).join('')}
+      </table><div class="note">Concurrent requests are page loads, saves and uploads running at the same moment, not logged-in users. Requests above the limit wait in a queue. Limits are estimates ${cap.shared ? 'with the app and database on one server' : 'with the database on a separate server'}.</div></div>`;
+  }
+
+  const terms = [
+    `This quotation is valid till ${fdate(valid)}.`,
+    'Third-party app prices are subject to change by the vendor.',
+    ...(cap.rows.length ? ['If usage goes above the selected server capacity, a bigger server is needed at extra cost.'] : []),
+    ...String(s.terms || '').split('\n').map(x => x.trim().replace(/billed monthly in advance/i, `billed ${every} in advance`)).filter(x => x && !(q.model === 'lic' && /^subscription /i.test(x))),
+  ];
+  const scope = q.model === 'both' ? 'SaaS or License (choose one)' : MODEL_NAME[q.model];
+  return `<div class="bandtop"></div>
+    <div class="ph">
+      <div class="biz"><h1>${biz}</h1>
+        ${s.address ? `<div>${esc(s.address).replace(/\n/g, '<br>')}</div>` : ''}
+        <div>${[s.phone, s.email].filter(Boolean).map(esc).join(' · ')}</div>
+        ${s.gstin ? `<div>GSTIN: ${esc(s.gstin)}</div>` : ''}</div>
+      <div class="meta"><div class="t">QUOTATION</div>
+        <table><tr><td>Quote no.</td><td><b>${esc(q.no)}</b></td></tr>
+        <tr><td>Date</td><td>${fdate(date)}</td></tr>
+        <tr><td>Valid till</td><td>${fdate(valid)}</td></tr></table></div>
+    </div>
+    <div class="parties">
+      <div><div class="lbl">Prepared for</div><div class="client">${esc(q.name)}</div>
+        <div>Legal practice ERP · ${nf(r.users)} users · ${scope}</div></div>
+      <div><div class="lbl">Features included</div>
+        <ul class="feat">${q.feats.map(f => `<li>${esc(f.name)}</li>`).join('')}</ul></div>
+    </div>
+    <h3>Pricing</h3>
+    ${body}
+    <h3>Terms</h3>
+    <div class="terms"><ol>${terms.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
+    <div class="sign"><div>Accepted by ${esc(q.name)}</div><div>For ${biz}</div></div>
+    <div class="foot">${biz}${s.phone ? ' · ' + esc(s.phone) : ''}${s.email ? ' · ' + esc(s.email) : ''} · ${esc(q.no)}</div>`;
+}
+
+/* ---------------- Saved tab ---------------- */
+function renderSaved() {
+  const list = [...state.quotes].sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  $('#saved-list').innerHTML = list.length ? list.map(q => {
+    const r = calc(q);
+    const v = q.model === 'both' ? `SaaS 3-yr ${rs(r.saas.tot3)} · License 3-yr ${rs(r.lic.tot3)}`
+      : q.model === 'saas' ? `${rs(r.saas.m1)}/mo · 3-yr ${rs(r.saas.tot3)}`
+      : `Year 1 ${rs(r.lic.y1Tot)} · 3-yr ${rs(r.lic.tot3)}`;
+    return `<div class="card"><h3 style="margin:0 0 2px;font-size:15px">${esc(q.name)}</h3>
+      <div class="hint" style="margin:0">${esc(q.no)} · ${nf(r.users)} users · ${q.model === 'both' ? 'SaaS vs License' : MODEL_NAME[q.model]} · ${q.updated ? fdate(q.updated) : ''}</div>
+      <div class="num" style="margin-top:4px">${v}</div>
+      <div class="row mt">
+        <button class="btn sm pri" data-act="open" data-id="${q.id}">Open</button>
+        <button class="btn sm" data-act="dup" data-id="${q.id}">Duplicate</button>
+        <button class="btn sm del" data-act="del" data-id="${q.id}">Delete</button>
+      </div></div>`;
+  }).join('') : '<div class="card empty">No saved quotes yet.</div>';
+}
+$('#saved-list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const q = state.quotes.find(x => x.id === b.dataset.id); if (!q) return;
+  if (b.dataset.act === 'open') { state.cur = structuredClone(q); save(); showTab('quote'); }
+  if (b.dataset.act === 'dup') {
+    const c = structuredClone(q); c.id = uid(); c.no = ''; c.name += ' (copy)'; c.updated = Date.now();
+    state.quotes.unshift(c); save(); renderSaved(); toast('Duplicated');
+  }
+  if (b.dataset.act === 'del' && confirm(`Delete "${q.name}"?`)) {
+    state.quotes = state.quotes.filter(x => x.id !== q.id);
+    if (state.cur.id === q.id) { state.cur.id = null; state.cur.no = ''; }
+    save(); renderSaved();
+  }
+});
+
+/* ---------------- Catalog tab ---------------- */
+// Default (first) provider price, shown on features so the vendor cost is visible there too.
+const svcPrice = s => { const p = s.providers[0]; return p ? `${rs(n(p.price))} ${UNITS[p.unit] || ''}` : ''; };
+function renderFeatures() {
+  const svcs = state.catalog.services;
+  $('#feat-list').innerHTML = state.catalog.features.map((f, fi) => `<div class="card" data-fi="${fi}">
+    <div class="q"><input data-fk="name" value="${esc(f.name)}" style="font-weight:600"><button class="btn sm del" data-act="delfeat">Delete</button></div>
+    <div class="grid2 mt">
+      <div><label class="f">My extra charge ₹ / month (SaaS)</label><input data-fk="addonM" type="number" min="0" inputmode="decimal" value="${esc(f.addonM)}"></div>
+      <div><label class="f">My extra charge ₹ one-time (License)</label><input data-fk="addonL" type="number" min="0" inputmode="decimal" value="${esc(f.addonL)}"></div>
+    </div>
+    <label class="chk mt"><input type="checkbox" data-fk="required"${f.required ? ' checked' : ''}> Always included</label>
+    <div class="hint">Third-party apps used (default price incl. GST):</div>
+    <div class="chips">${svcs.filter(s => !OPTIONAL[s.id]).map(s => `<label class="chip"><input type="checkbox" data-fsvc="${s.id}"${f.services.includes(s.id) ? ' checked' : ''}>${esc(s.name)} <b class="num">${svcPrice(s)}</b></label>`).join('')}</div>
+  </div>`).join('');
+}
+function renderErp() {
+  const e = state.catalog.erp;
+  showPeriodPrices('data-erp', e.saas);
+  $('#erp-amc').textContent = `AMC = ${rs(n(e.lic.fee) * (1 + n(e.lic.markup) / 100) * n(e.lic.amcPct) / 100)} / year, from year ${Math.max(1, Math.round(n(e.lic.amcFrom) || 2))}`;
+  $('#erp-note').textContent = state.cur.id ? `Used in new quotes. The open quote ${state.cur.no} is saved and keeps its own prices.` : 'Used in the open quote and in new quotes. Saved quotes keep their own prices.';
+}
+function renderCatalog() {
+  const svcs = state.catalog.services;
+  $$('#erp-card [data-erp]').forEach(el => { el.value = getPath(state.catalog.erp, el.dataset.erp) ?? ''; });
+  renderErp();
+  renderFeatures();
+  $('#svc-list').innerHTML = svcs.map((s, si) => `<div class="card" data-si="${si}">
+    <div class="q"><input data-sk="name" value="${esc(s.name)}" style="font-weight:600"><button class="btn sm del" data-act="delsvc">Delete</button></div>
+    <div class="hint off" data-sum="${si}">${svcPrice(s)}</div>
+    ${s.providers.map((p, pi) => `<div class="opt" data-pi="${pi}">
+      <input data-k="name" value="${esc(p.name)}" placeholder="Provider / plan">
+      <div class="grid3 mt">
+        <div><label class="f">Price ₹ incl. GST</label><input data-k="price" type="number" step="any" inputmode="decimal" value="${esc(p.price)}"></div>
+        <div><label class="f">Unit</label><select data-k="unit">${Object.entries(UNITS).map(([k, v]) => `<option value="${k}"${p.unit === k ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+        <div><label class="f">Setup ₹</label><input data-k="setup" type="number" inputmode="decimal" value="${esc(p.setup)}"></div>
+        <div><label class="f">Free units</label><input data-k="included" type="number" inputmode="decimal" value="${esc(p.included)}"></div>
+        <div><label class="f">Max users</label><input data-k="maxUsers" type="number" inputmode="numeric" value="${esc(p.maxUsers)}"></div>
+        <div><label class="f">Max requests</label><input data-k="maxReq" type="number" inputmode="numeric" value="${esc(p.maxReq ?? 0)}"></div>
+        <div><label class="f">Verified on</label><input data-k="verified" type="date" value="${esc(p.verified)}"></div>
+      </div>
+      <input class="mt" data-k="note" value="${esc(p.note)}" placeholder="Note (list price, terms)">
+      <input class="mt" data-k="url" value="${esc(p.url)}" placeholder="Pricing page URL" inputmode="url">
+      <div class="q mt">
+        <span class="hint" style="margin:0">${isStale(p) ? `<span class="warn">⚠ ${p.verified ? 'stale' : 'not verified'}</span>` : 'up to date'}</span>
+        <span class="row">
+          ${p.url ? `<a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">Open</a>` : ''}
+          <button class="btn sm" data-act="verify">Verified today</button>
+          <button class="btn sm del" data-act="delprov">Remove</button>
+        </span>
+      </div>
+    </div>`).join('')}
+    <div class="row mt"><button class="btn sm" data-act="addprov">+ Provider</button></div>
+  </div>`).join('');
+}
+$('#tab-catalog').addEventListener('input', e => {
+  const el = e.target, fc = el.closest('[data-fi]'), sc = el.closest('[data-si]');
+  if (el.dataset.erp) {
+    setPath(state.catalog.erp, el.dataset.erp, val(el));
+    if (!state.cur.id) setPath(state.cur, el.dataset.erp, val(el));
+    save(); renderErp(); return;
+  }
+  if (fc) {
+    const f = state.catalog.features[+fc.dataset.fi];
+    if (el.dataset.fk) f[el.dataset.fk] = val(el);
+    if (el.dataset.fsvc) {
+      f.services = f.services.filter(x => x !== el.dataset.fsvc);
+      if (el.checked) f.services.push(el.dataset.fsvc);
+    }
+  } else if (sc) {
+    const s = state.catalog.services[+sc.dataset.si];
+    if (el.dataset.sk) s.name = el.value;
+    const pc = el.closest('[data-pi]');
+    if (pc && el.dataset.k) s.providers[+pc.dataset.pi][el.dataset.k] = val(el);
+    const sumEl = sc.querySelector('[data-sum]'); if (sumEl) sumEl.textContent = svcPrice(s);
+    renderFeatures();
+  } else return;
+  catalogDirty = true; save();
+});
+$('#tab-catalog').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const a = b.dataset.act, cat = state.catalog;
+  if (a === 'delfeat') {
+    const f = cat.features[+b.closest('[data-fi]').dataset.fi];
+    if (!confirm(`Delete feature "${f.name}"?`)) return;
+    cat.features.splice(+b.closest('[data-fi]').dataset.fi, 1);
+  } else {
+    const si = +b.closest('[data-si]').dataset.si, s = cat.services[si];
+    if (a === 'delsvc') {
+      if (!confirm(`Delete service "${s.name}"?`)) return;
+      cat.services.splice(si, 1);
+      cat.features.forEach(f => { f.services = f.services.filter(x => x !== s.id); });
+    }
+    if (a === 'addprov') s.providers.push(P('New provider', 0, 'month'));
+    if (a === 'delprov') {
+      if (s.providers.length <= 1) { alert('Keep at least one provider (add one with price 0).'); return; }
+      s.providers.splice(+b.closest('[data-pi]').dataset.pi, 1);
+    }
+    if (a === 'verify') s.providers[+b.closest('[data-pi]').dataset.pi].verified = TODAY;
+  }
+  catalogDirty = true; save(); renderCatalog();
+});
+$('#btn-addfeat').onclick = () => {
+  state.catalog.features.push({ id: uid(), name: 'New feature', required: false, services: [], addonM: 0, addonL: 0 });
+  catalogDirty = true; save(); renderCatalog();
+  const el = $$('#feat-list [data-fk="name"]').pop(); el.focus(); el.select();
+};
+$('#btn-addsvc').onclick = () => {
+  state.catalog.services.push({ id: uid(), name: 'New service', providers: [P('Provider 1', 0, 'month')] });
+  catalogDirty = true; save(); renderCatalog();
+  const el = $$('#svc-list [data-sk="name"]').pop(); el.focus(); el.select();
+};
+$('#btn-reset').onclick = () => {
+  if (!confirm('Reset features and third-party prices to defaults? My ERP prices and saved quotes stay as they are.')) return;
+  state.catalog = { ...defaultCatalog(), erp: state.catalog.erp }; state.cur.lines = {}; delete state.cur.usage; catalogDirty = true; save(); renderCatalog(); toast('Catalog reset');
+};
+
+/* ---------------- Profile tab ---------------- */
+function renderProfile() {
+  $$('#tab-profile [data-set]').forEach(el => { el.value = state.settings[el.dataset.set] ?? ''; });
+  $('#storage-status').textContent = (storageOk ? 'Saved in this browser only. ' : 'Storage blocked in this view. ') + 'Export a backup now and then.';
+}
+$('#tab-profile').addEventListener('input', e => {
+  const el = e.target; if (!el.dataset.set) return;
+  state.settings[el.dataset.set] = el.type === 'number' ? n(el.value) : el.value; save();
+});
+$('#btn-export').onclick = async () => {
+  const data = JSON.stringify({ v: 2, catalogVer: CATALOG_VER, hostExtras: true, picks: true, exported: new Date().toISOString(), settings: state.settings, catalog: state.catalog, quotes: state.quotes }, null, 2);
+  const name = `erp-pricing-${TODAY}.json`;
+  const file = new File([data], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#btn-import').onclick = () => $('#file-import').click();
+$('#file-import').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.v !== 2 || !d.catalog || !Array.isArray(d.quotes)) throw new Error('bad file');
+    if (!confirm(`Import ${d.quotes.length} quotes, catalog and profile? This replaces current data.`)) return;
+    const m = migrate({ ...d, cur: null });
+    m.catalog.erp = m.catalog.erp || state.catalog.erp; state.catalog = m.catalog; state.quotes = m.quotes; state.settings = m.settings; state.catalogVer = CATALOG_VER;
+    state.cur = newQuote(state.catalog.erp); syncDerived(state.cur); save(); renderProfile(); toast('Imported');
+  } catch (err) { alert('Invalid backup file.'); }
+};
+
+/* ---------------- Tabs ---------------- */
+function showTab(t) {
+  for (const id of ['quote', 'saved', 'catalog', 'profile']) $('#tab-' + id).classList.toggle('hidden', id !== t);
+  $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  showCustom(false);
+  if (t === 'quote') {
+    if (catalogDirty) { syncDerived(state.cur); catalogDirty = false; save(); }
+    renderQuote();
+  }
+  if (t === 'saved') renderSaved();
+  if (t === 'catalog') renderCatalog();
+  if (t === 'profile') renderProfile();
+  window.scrollTo(0, 0);
+}
+$$('nav.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+showTab('quote');
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
